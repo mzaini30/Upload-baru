@@ -1,0 +1,4 @@
+/storage/*.sqlite
+/storage/parts/
+/storage/files/
+/vendor/
