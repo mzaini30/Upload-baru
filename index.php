@@ -14,6 +14,21 @@ session_set_cookie_params([
 ]);
 session_start();
 
+$filePath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (is_string($filePath) && preg_match('#^/files/([^/]+)$#', $filePath, $match)) {
+    $storedName = basename(rawurldecode($match[1]));
+    $downloadPath = __DIR__ . '/storage/files/' . $storedName;
+    if (!is_file($downloadPath)) {
+        http_response_code(404);
+        exit('File tidak ditemukan.');
+    }
+    header('Content-Type: ' . (mime_content_type($downloadPath) ?: 'application/octet-stream'));
+    header('Content-Length: ' . filesize($downloadPath));
+    header('Content-Disposition: attachment; filename="' . addcslashes($storedName, '\\"') . '"');
+    readfile($downloadPath);
+    exit;
+}
+
 if (($_SERVER['REQUEST_URI'] ?? '/') === '/doraemon') {
     $_SESSION['authenticated'] = true;
     $_SESSION['login_at'] = time();
